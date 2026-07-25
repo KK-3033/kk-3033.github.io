@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>康铭的太空基地 · 小小宇航员的乐园</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    background: linear-gradient(180deg, #0d1b3e 0%, #1b1040 45%, #2d1b69 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- 星空背景 ---------- */
+  .star {
+    position: fixed;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    animation: twinkle linear infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .15; transform: scale(.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  .shooting-star {
+    position: fixed;
+    width: 120px; height: 2px;
+    background: linear-gradient(90deg, #fff, transparent);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    animation: shoot 9s linear infinite;
+  }
+  @keyframes shoot {
+    0% { opacity: 0; transform: translate(0,0) rotate(-35deg); }
+    3% { opacity: 1; }
+    8% { opacity: 0; transform: translate(-420px, 300px) rotate(-35deg); }
+    100% { opacity: 0; }
+  }
+
+  /* ---------- 通用 ---------- */
+  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 72px 0 30px; }
+  .section-title {
+    text-align: center;
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 900;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffd166, #ff9f6e, #ffd166);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .section-sub { text-align: center; color: #b9c4e8; margin-bottom: 36px; font-size: 16px; }
+  .card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 24px;
+    backdrop-filter: blur(6px);
+  }
+  .btn {
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    color: #2b1a00;
+    background: linear-gradient(135deg, #ffd166, #ffb347);
+    padding: 14px 34px;
+    border-radius: 999px;
+    font-size: 18px;
+    box-shadow: 0 6px 20px rgba(255, 190, 80, .35);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 26px rgba(255,190,80,.5); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* ---------- 导航 ---------- */
+  nav {
+    position: sticky; top: 14px; z-index: 50;
+    max-width: 860px; margin: 14px auto 0; padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(20, 20, 50, .72);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+  }
+  .logo { font-weight: 900; font-size: 19px; white-space: nowrap; }
+  .logo span { color: #ffd166; }
+  nav ul { display: flex; gap: 4px; list-style: none; flex-wrap: wrap; justify-content: flex-end; }
+  nav a {
+    color: #cfd9ff; text-decoration: none; font-size: 14px; font-weight: 700;
+    padding: 8px 13px; border-radius: 999px; transition: background .2s, color .2s;
+    white-space: nowrap;
+  }
+  nav a:hover { background: rgba(255,209,102,.18); color: #ffd166; }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding: 90px 0 40px; position: relative; }
+  .hero h1 {
+    font-size: clamp(38px, 7vw, 66px);
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #ffd166, #ff8fa3, #8fd3ff, #ffd166);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: flow 8s linear infinite;
+  }
+  @keyframes flow { to { background-position: 300% 0; } }
+  .hero p { margin-top: 16px; font-size: clamp(16px, 2.4vw, 21px); color: #cdd8f6; }
+  .hero .btn { margin-top: 30px; }
+  .astro {
+    font-size: clamp(64px, 10vw, 96px);
+    display: inline-block;
+    margin-top: 34px;
+    animation: floaty 4.5s ease-in-out infinite;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,.4));
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-22px) rotate(6deg); }
+  }
+  .rocket {
+    position: absolute; font-size: 44px; z-index: 1;
+    animation: fly 12s linear infinite;
+    opacity: .95;
+  }
+  @keyframes fly {
+    0%   { left: -8%;  bottom: 6%;  transform: rotate(38deg) scale(.7); opacity: 0; }
+    6%   { opacity: 1; }
+    55%  { transform: rotate(38deg) scale(1.05); }
+    92%  { opacity: 1; }
+    100% { left: 104%; bottom: 82%; transform: rotate(38deg) scale(1.15); opacity: 0; }
+  }
+
+  /* ---------- 行星图鉴 ---------- */
+  .planet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .planet-card {
+    padding: 26px 18px 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .planet-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255,209,102,.55);
+    box-shadow: 0 16px 34px rgba(0,0,0,.35);
+  }
+  .planet-ball {
+    width: 92px; height: 92px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    position: relative;
+    box-shadow: inset -14px -12px 26px rgba(0,0,0,.45), 0 8px 22px rgba(0,0,0,.35);
+  }
+  .planet-card:nth-child(odd) .planet-ball { animation: bob 3.6s ease-in-out infinite; }
+  .planet-card:nth-child(even) .planet-ball { animation: bob 3.6s ease-in-out .9s infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-9px);} }
+  .p-mercury { background: radial-gradient(circle at 34% 30%, #cfcfcf, #8f8f8f 60%, #5f5f5f); }
+  .p-venus   { background: radial-gradient(circle at 34% 30%, #ffe3a1, #e8a64c 60%, #b06f22); }
+  .p-earth   { background: radial-gradient(circle at 34% 30%, #9fe0ff, #3f8fd2 55%, #1c5c9e); }
+  .p-earth::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle at 62% 40%, rgba(90,200,120,.9) 0 12%, transparent 13%),
+      radial-gradient(circle at 30% 66%, rgba(90,200,120,.8) 0 15%, transparent 16%);
+  }
+  .p-mars    { background: radial-gradient(circle at 34% 30%, #ffab7a, #d1622f 60%, #8f3a14); }
+  .p-jupiter { background: linear-gradient(180deg, #e8c9a0 0 18%, #c88b3a 18% 36%, #e0b880 36% 52%, #a9702c 52% 70%, #d9b98f 70% 100%); }
+  .p-saturn  { background: radial-gradient(circle at 34% 30%, #ffe9b8, #dfc27e 60%, #a98d4e); }
+  .p-saturn::after {
+    content: ""; position: absolute;
+    width: 150%; height: 34%;
+    left: -25%; top: 33%;
+    border: 6px solid rgba(255, 226, 160, .75);
+    border-radius: 50%;
+    transform: rotate(-16deg);
+    box-shadow: 0 0 12px rgba(255,226,160,.35);
+  }
+  .p-uranus  { background: radial-gradient(circle at 34% 30%, #d6f6f8, #8fd3d9 60%, #4fa8b0); }
+  .p-neptune { background: radial-gradient(circle at 34% 30%, #9db8ff, #3457d5 60%, #1d2f8f); }
+  .planet-card h3 { font-size: 21px; margin-bottom: 6px; }
+  .planet-card p { font-size: 14px; color: #b9c4e8; line-height: 1.5; }
+  .planet-card .tap { display: inline-block; margin-top: 10px; font-size: 12px; color: #ffd166; font-weight: 700; }
+
+  /* ---------- 模态框 ---------- */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 8, 25, .7);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    max-width: 480px; width: 100%;
+    padding: 30px 28px 26px;
+    background: linear-gradient(160deg, #232a5e, #171a3f);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 26px;
+    animation: pop .25s ease;
+    max-height: 84vh; overflow: auto;
+  }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .modal h3 { font-size: 26px; margin: 10px 0 4px; }
+  .modal .en { color: #8fa0d8; font-size: 14px; margin-bottom: 14px; }
+  .modal ul { list-style: none; margin: 12px 0 20px; }
+  .modal li { padding: 9px 0 9px 30px; position: relative; line-height: 1.55; color: #e3e9ff; font-size: 15px; }
+  .modal li::before { content: "🌟"; position: absolute; left: 0; top: 8px; font-size: 14px; }
+  .modal .btn { width: 100%; padding: 12px; font-size: 16px; }
+
+  /* ---------- 问答 ---------- */
+  .quiz-box { max-width: 640px; margin: 0 auto; padding: 34px 28px; text-align: center; }
+  .quiz-robot { font-size: 52px; display: inline-block; animation: bob 3s ease-in-out infinite; }
+  .quiz-progress { color: #8fa0d8; font-size: 14px; font-weight: 700; margin: 10px 0 4px; letter-spacing: 1px; }
+  .quiz-q { font-size: clamp(19px, 3vw, 24px); font-weight: 800; margin: 14px 0 22px; line-height: 1.5; }
+  .quiz-opts { display: grid; gap: 12px; }
+  .opt {
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06);
+    color: #fff; font-size: 17px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover { border-color: #ffd166; transform: scale(1.02); }
+  .opt.right { border-color: #06d6a0; background: rgba(6,214,160,.18); }
+  .opt.wrong { border-color: #ef476f; background: rgba(239,71,111,.18); }
+  .quiz-exp { margin-top: 16px; min-height: 26px; color: #ffd166; font-weight: 700; line-height: 1.5; }
+  .quiz-score { font-size: 44px; font-weight: 900; color: #ffd166; margin: 8px 0; }
+  .quiz-comment { font-size: 20px; font-weight: 800; margin-bottom: 18px; }
+
+  /* ---------- 抓星星 ---------- */
+  .game-box { max-width: 720px; margin: 0 auto; padding: 28px; text-align: center; }
+  .game-hud { display: flex; justify-content: center; gap: 34px; margin-bottom: 16px; font-size: 18px; font-weight: 800; }
+  .game-hud b { color: #ffd166; font-size: 22px; }
+  .game-area {
+    position: relative;
+    height: 340px;
+    border-radius: 20px;
+    border: 2px dashed rgba(255,255,255,.2);
+    background: rgba(0,0,0,.22);
+    overflow: hidden;
+  }
+  .game-area .hint {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #8fa0d8; font-size: 16px; padding: 0 30px; line-height: 1.7;
+  }
+  .catch-star {
+    position: absolute;
+    font-size: 40px;
+    border: none; background: none; cursor: pointer;
+    animation: starPop .9s ease forwards;
+    filter: drop-shadow(0 0 10px rgba(255,220,100,.8));
+    line-height: 1;
+  }
+  @keyframes starPop {
+    0% { transform: scale(0) rotate(0); opacity: 0; }
+    20% { transform: scale(1.2) rotate(20deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .best { margin-top: 14px; color: #8fa0d8; font-size: 14px; }
+  .best b { color: #06d6a0; }
+
+  /* ---------- 小知识 ---------- */
+  .fact-box { max-width: 620px; margin: 0 auto; padding: 40px 56px; text-align: center; position: relative; }
+  .fact-text { font-size: clamp(17px, 2.6vw, 21px); line-height: 1.8; min-height: 76px; display: flex; align-items: center; justify-content: center; }
+  .fact-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08);
+    color: #ffd166; font-size: 19px; cursor: pointer;
+    transition: background .2s;
+  }
+  .fact-nav:hover { background: rgba(255,209,102,.2); }
+  .fact-prev { left: 8px; }
+  .fact-next { right: 8px; }
+  .fact-dots { margin-top: 18px; display: flex; gap: 8px; justify-content: center; }
+  .fact-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .2s; }
+  .fact-dots i.on { background: #ffd166; }
+
+  /* ---------- 页脚 ---------- */
+  footer { text-align: center; padding: 56px 20px 40px; color: #7c89b8; font-size: 14px; line-height: 2; }
+  footer .big { font-size: 30px; }
+
+  @media (max-width: 640px) {
+    nav { top: 8px; }
+    nav a { font-size: 12.5px; padding: 7px 9px; }
+    .logo { font-size: 16px; }
+    section { padding-top: 56px; }
+    .game-area { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🚀 康铭的<span>太空基地</span></div>
+  <ul>
+    <li><a href="#planets">行星图鉴</a></li>
+    <li><a href="#quiz">AI宇航员问答</a></li>
+    <li><a href="#game">抓星星</a></li>
+    <li><a href="#facts">小知识</a></li>
+  </ul>
+</nav>
+
+<div class="wrap">
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="rocket">🚀</div>
+    <h1>欢迎来到康铭的太空基地</h1>
+    <p>康铭小宇航员，和 AI 宇航员「小智」一起，开启奇妙的宇宙大冒险！</p>
+    <a class="btn" href="#planets" style="text-decoration:none;">出发探索 ✨</a>
+    <div><span class="astro">🧑‍🚀</span></div>
+  </header>
+
+  <!-- 行星图鉴 -->
+  <section id="planets">
+    <h2 class="section-title">🪐 太阳系行星图鉴</h2>
+    <p class="section-sub">点一点行星，看看它们藏着什么秘密！</p>
+    <div class="planet-grid" id="planetGrid"></div>
+  </section>
+
+  <!-- AI 宇航员问答 -->
+  <section id="quiz">
+    <h2 class="section-title">🤖 AI 宇航员问答</h2>
+    <p class="section-sub">小智出题考考你，看看谁是太空小博士！</p>
+    <div class="card quiz-box" id="quizBox">
+      <span class="quiz-robot">🤖</span>
+      <p style="margin:14px 0 22px; color:#cdd8f6; line-height:1.7;">
+        你好呀，康铭！我是小智。<br>
+        我准备了 <b style="color:#ffd166;">5 道太空谜题</b>，答对越多，星星勋章越亮哦！
+      </p>
+      <button class="btn" onclick="startQuiz()">开始挑战 🎯</button>
+    </div>
+  </section>
+
+  <!-- 抓星星 -->
+  <section id="game">
+    <h2 class="section-title">⭐ 抓星星大作战</h2>
+    <p class="section-sub">20 秒钟，比比谁抓的星星最多！</p>
+    <div class="card game-box">
+      <div class="game-hud">
+        <div>得分 <b id="gScore">0</b></div>
+        <div>时间 <b id="gTime">20</b>s</div>
+      </div>
+      <div class="game-area" id="gameArea">
+        <div class="hint" id="gameHint">准备好了吗？点击下方按钮开始！<br>星星出现后，快用手指（或鼠标）点它！</div>
+      </div>
+      <button class="btn" id="gBtn" onclick="startGame()" style="margin-top:20px;">开始游戏 ⭐</button>
+      <div class="best">历史最高纪录：<b id="gBest">0</b> 颗星星</div>
+    </div>
+  </section>
+
+  <!-- 小知识 -->
+  <section id="facts">
+    <h2 class="section-title">💡 每日太空小知识</h2>
+    <p class="section-sub">每天学一点，变身太空小达人！</p>
+    <div class="card fact-box">
+      <div class="fact-text" id="factText"></div>
+      <button class="fact-nav fact-prev" onclick="moveFact(-1)">‹</button>
+      <button class="fact-nav fact-next" onclick="moveFact(1)">›</button>
+      <div class="fact-dots" id="factDots"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="big">🌍 🌙 ⭐ 🚀 🛰️</div>
+    <p>康铭的太空基地 · 送给最爱做梦的康铭小宇航员<br>保持好奇，宇宙等你来探索！</p>
+  </footer>
+</div>
+
+<!-- 行星详情模态框 -->
+<div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div style="text-align:center;"><div class="planet-ball" id="mBall" style="width:110px;height:110px;margin:0 auto;"></div></div>
+    <h3 id="mName" style="text-align:center;"></h3>
+    <div class="en" id="mEn" style="text-align:center;"></div>
+    <ul id="mFacts"></ul>
+    <button class="btn" onclick="closeModal()">我知道啦 ✅</button>
+  </div>
+</div>
+
+<script>
+/* ================= 星空背景 ================= */
+(function makeStars(){
+  const n = 90;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.4 + 1;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.animationDuration = (Math.random() * 3 + 2) + 's';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    document.body.appendChild(s);
+  }
+  const ss = document.createElement('div');
+  ss.className = 'shooting-star';
+  ss.style.top = '12%'; ss.style.right = '-10%';
+  document.body.appendChild(ss);
+})();
+
+/* ================= 音效（Web Audio 合成） ================= */
+let audioCtx = null;
+function beep(freq, dur = 0.12, type = 'sine', vol = 0.18) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+const sndRight = () => { beep(660, .1); setTimeout(() => beep(880, .16), 100); };
+const sndWrong = () => beep(200, .25, 'square', .1);
+const sndPop   = () => beep(980, .07, 'triangle', .15);
+const sndWin   = () => { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*120)); };
+
+/* ================= 行星图鉴 ================= */
+const PLANETS = [
+  { name:'水星', en:'Mercury', cls:'p-mercury', brief:'离太阳最近的「飞毛腿」', facts:['水星是八大行星里最小、跑得最快的，绕太阳一圈只要 88 天！','它白天热到 430℃，晚上冷到 -180℃，一天经历「冰火两重天」。','水星表面布满了陨石坑，看起来像一个大麻团。'] },
+  { name:'金星', en:'Venus', cls:'p-venus', brief:'夜空中最亮的「启明星」', facts:['金星是天空中最亮的行星，清晨叫启明星，傍晚叫长庚星。','它被厚厚的二氧化碳大气包住，是太阳系表面最热的行星。','金星的一天比一年还长——它转得太慢啦！'] },
+  { name:'地球', en:'Earth', cls:'p-earth', brief:'我们美丽的蓝色家园', facts:['地球是目前已知唯一有生命的星球，70% 的表面被海洋覆盖。','它有一颗忠实的卫星——月球，一直陪着它转圈圈。','地球的倾斜自转轴，让我们有了春夏秋冬四季。'] },
+  { name:'火星', en:'Mars', cls:'p-mars', brief:'神秘的「红色星球」', facts:['火星表面的土壤含有铁锈，所以看起来红红的。','太阳系最高的山——奥林帕斯山就在火星，比珠穆朗玛峰高两倍多！','中国的「祝融号」火星车已经在火星上巡逻啦。'] },
+  { name:'木星', en:'Jupiter', cls:'p-jupiter', brief:'行星中的「大块头」', facts:['木星是太阳系最大的行星，能装下 1300 多个地球！','大红斑是一场刮了 300 多年还没停的巨型风暴。','木星有 90 多颗卫星，像一个迷你太阳系。'] },
+  { name:'土星', en:'Saturn', cls:'p-saturn', brief:'戴着漂亮光环的「时尚达人」', facts:['土星环由无数冰块和岩石碎块组成，宽达 28 万公里。','土星的密度比水还低，如果有足够大的海洋，它能浮起来！','透过望远镜看土星环，是天文爱好者最激动的时刻。'] },
+  { name:'天王星', en:'Uranus', cls:'p-uranus', brief:'「躺着」打滚的懒行星', facts:['天王星是「躺着」自转的，像在轨道上打滚前进。','它呈淡淡的青绿色，因为大气里有甲烷。','天王星上超级冷，最低温度约 -224℃。'] },
+  { name:'海王星', en:'Neptune', cls:'p-neptune', brief:'离太阳最远的「风之星球」', facts:['海王星是离太阳最远的行星，阳光要走 4 个多小时才能到达。','它刮着太阳系最快的风，风速可达每小时 2100 公里！','海王星是先被数学家「算出来」，再被望远镜找到的。'] },
+];
+
+const grid = document.getElementById('planetGrid');
+PLANETS.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'card planet-card';
+  card.innerHTML = `
+    <div class="planet-ball ${p.cls}"></div>
+    <h3>${p.name}</h3>
+    <p>${p.brief}</p>
+    <span class="tap">👉 点我看秘密</span>`;
+  card.onclick = () => openModal(i);
+  grid.appendChild(card);
+});
+
+function openModal(i) {
+  const p = PLANETS[i];
+  document.getElementById('mBall').className = 'planet-ball ' + p.cls;
+  document.getElementById('mName').textContent = p.name;
+  document.getElementById('mEn').textContent = p.en;
+  document.getElementById('mFacts').innerHTML = p.facts.map(f => `<li>${f}</li>`).join('');
+  document.getElementById('modalMask').classList.add('show');
+  beep(520, .1);
+}
+function closeModal() { document.getElementById('modalMask').classList.remove('show'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ================= AI 宇航员问答 ================= */
+const QUIZ = [
+  { q:'太阳系里最大的行星是哪一颗？', opts:['水星','木星','火星','土星'], a:1, exp:'答对啦！木星能装下 1300 多个地球！' },
+  { q:'我们生活的星球叫什么？', opts:['月球','火星','地球','金星'], a:2, exp:'没错！地球是我们美丽的蓝色家园。' },
+  { q:'哪颗行星戴着一圈漂亮的光环？', opts:['土星','水星','海王星','金星'], a:0, exp:'对啦！土星环是由冰块和岩石组成的。' },
+  { q:'离太阳最近的行星是哪颗？', opts:['地球','金星','水星','火星'], a:2, exp:'正确！水星是离太阳最近的「飞毛腿」。' },
+  { q:'被称为「红色星球」的是哪颗？', opts:['木星','火星','天王星','地球'], a:1, exp:'答对啦！火星的土壤里有铁锈，所以红红的。' },
+  { q:'太阳其实是一颗什么星？', opts:['行星','卫星','彗星','恒星'], a:3, exp:'对！太阳是一颗会发光发热的恒星。' },
+  { q:'月亮是地球的什么？', opts:['卫星','行星','恒星','飞船'], a:0, exp:'没错！月球是地球唯一的天然卫星。' },
+  { q:'中国的空间站叫什么名字？', opts:['天宫','天舟','神舟','嫦娥'], a:0, exp:'答对啦！「天宫」是我们在太空的家。' },
+  { q:'宇航员在太空里怎么睡觉？', opts:['躺在床上','钻进睡袋固定住','坐着睡','不用睡觉'], a:1, exp:'对！太空中会飘来飘去，要用睡袋固定住。' },
+  { q:'阳光从太阳飞到地球大约要多久？', opts:['1 秒钟','8 分钟','1 天','1 年'], a:1, exp:'正确！光跑得超快，但也要 8 分钟哦。' },
+];
+
+let quizSet = [], quizIdx = 0, quizScore = 0, quizLock = false;
+
+function startQuiz() {
+  quizSet = [...QUIZ].sort(() => Math.random() - .5).slice(0, 5);
+  quizIdx = 0; quizScore = 0;
+  renderQuestion();
+  beep(600, .1);
+}
+
+function renderQuestion() {
+  quizLock = false;
+  const item = quizSet[quizIdx];
+  const box = document.getElementById('quizBox');
+  box.innerHTML = `
+    <div class="quiz-progress">第 ${quizIdx + 1} / 5 题 · 已得 ${quizScore} 分</div>
+    <div class="quiz-q">${item.q}</div>
+    <div class="quiz-opts">
+      ${item.opts.map((o, i) => `<button class="opt" onclick="answer(${i}, this)">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-exp" id="quizExp"></div>
+    <div id="quizNext"></div>`;
+}
+
+function answer(i, el) {
+  if (quizLock) return;
+  quizLock = true;
+  const item = quizSet[quizIdx];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  opts[item.a].classList.add('right');
+  const exp = document.getElementById('quizExp');
+  if (i === item.a) {
+    quizScore++;
+    exp.textContent = item.exp;
+    sndRight();
+  } else {
+    el.classList.add('wrong');
+    exp.textContent = '正确答案是「' + item.opts[item.a] + '」。' + item.exp.replace('答对啦！', '').replace('对啦！', '').replace('正确！', '');
+    sndWrong();
+  }
+  const next = document.getElementById('quizNext');
+  next.innerHTML = quizIdx < 4
+    ? '<button class="btn" style="margin-top:8px;" onclick="nextQuestion()">下一题 ➜</button>'
+    : '<button class="btn" style="margin-top:8px;" onclick="showResult()">看看成绩 🏆</button>';
+}
+
+function nextQuestion() { quizIdx++; renderQuestion(); }
+
+function showResult() {
+  const comments = [
+    '别灰心！再去行星图鉴逛一圈，下次一定更棒！💪',
+    '不错的开始！继续探索，你会越来越厉害！🌱',
+    '很棒哦！再加把劲就是太空小博士啦！✨',
+    '优秀宇航员！只差一点点满分！🚀',
+    '哇！满分！康铭就是真正的太空小博士！🏆',
+  ];
+  const box = document.getElementById('quizBox');
+  box.innerHTML = `
+    <span class="quiz-robot">${quizScore >= 4 ? '🥳' : quizScore >= 2 ? '😊' : '🤖'}</span>
+    <div class="quiz-score">${quizScore} / 5</div>
+    <div class="quiz-comment">${comments[quizScore]}</div>
+    <div style="font-size:34px; margin-bottom:16px;">${'⭐'.repeat(quizScore)}${'☆'.repeat(5 - quizScore)}</div>
+    <button class="btn" onclick="startQuiz()">再挑战一次 🔄</button>`;
+  if (quizScore >= 4) sndWin(); else beep(500, .15);
+}
+
+/* ================= 抓星星 ================= */
+const G_TIME = 20;
+let gScore = 0, gLeft = G_TIME, gTimer = null, starTimer = null, playing = false;
+const gameArea = document.getElementById('gameArea');
+document.getElementById('gBest').textContent = localStorage.getItem('starBest') || 0;
+
+function startGame() {
+  gScore = 0; gLeft = G_TIME; playing = true;
+  document.getElementById('gScore').textContent = 0;
+  document.getElementById('gTime').textContent = G_TIME;
+  document.getElementById('gameHint').style.display = 'none';
+  document.getElementById('gBtn').disabled = true;
+  document.getElementById('gBtn').textContent = '游戏进行中…';
+  clearInterval(gTimer); clearInterval(starTimer);
+  gTimer = setInterval(() => {
+    gLeft--;
+    document.getElementById('gTime').textContent = gLeft;
+    if (gLeft <= 0) endGame();
+  }, 1000);
+  spawnStar();
+  starTimer = setInterval(spawnStar, 650);
+  beep(700, .1);
+}
+
+function spawnStar() {
+  if (!playing) return;
+  const star = document.createElement('button');
+  star.className = 'catch-star';
+  star.textContent = ['⭐','🌟','✨'][Math.floor(Math.random() * 3)];
+  const rect = gameArea.getBoundingClientRect();
+  const x = Math.random() * (rect.width - 60);
+  const y = Math.random() * (rect.height - 60);
+  star.style.left = x + 'px';
+  star.style.top = y + 'px';
+  star.onclick = () => {
+    gScore++;
+    document.getElementById('gScore').textContent = gScore;
+    sndPop();
+    star.remove();
+  };
+  gameArea.appendChild(star);
+  setTimeout(() => star.remove(), 950);
+}
+
+function endGame() {
+  playing = false;
+  clearInterval(gTimer); clearInterval(starTimer);
+  document.querySelectorAll('.catch-star').forEach(s => s.remove());
+  const best = Math.max(gScore, +(localStorage.getItem('starBest') || 0));
+  localStorage.setItem('starBest', best);
+  document.getElementById('gBest').textContent = best;
+  const hint = document.getElementById('gameHint');
+  hint.style.display = 'flex';
+  hint.innerHTML = `时间到！你抓到了 <b style="color:#ffd166; font-size:24px; margin:0 6px;">${gScore}</b> 颗星星！<br>${gScore >= best && gScore > 0 ? '🎉 新纪录！太厉害啦！' : '再来一次，打破纪录吧！'}`;
+  document.getElementById('gBtn').disabled = false;
+  document.getElementById('gBtn').textContent = '再玩一次 ⭐';
+  if (gScore > 0) sndWin();
+}
+
+/* ================= 小知识轮播 ================= */
+const FACTS = [
+  '宇航员在空间站里，一天能看到 16 次日出和日落！',
+  '木星上的大红斑，是一场刮了 300 多年的超级大风暴。',
+  '到了太空，宇航员会变高一点点，因为脊柱失重放松啦！',
+  '月球上没有风，宇航员留下的脚印能保存几百万年。',
+  '国际空间站以每小时 28000 公里的速度绕地球飞行。',
+  '太空中没有空气传播声音，所以宇宙其实非常非常安静。',
+  '中国的空间站叫「天宫」，宇航员叔叔阿姨就住在里面工作。',
+  '金星的一天比它的一年还要长，是不是很神奇？',
+];
+let factIdx = new Date().getDate() % FACTS.length;
+
+function renderFact() {
+  document.getElementById('factText').textContent = FACTS[factIdx];
+  document.getElementById('factDots').innerHTML =
+    FACTS.map((_, i) => `<i class="${i === factIdx ? 'on' : ''}"></i>`).join('');
+}
+function moveFact(d) {
+  factIdx = (factIdx + d + FACTS.length) % FACTS.length;
+  renderFact();
+  beep(760, .07);
+}
+renderFact();
+setInterval(() => { factIdx = (factIdx + 1) % FACTS.length; renderFact(); }, 8000);
+</script>
+</body>
+</html>
